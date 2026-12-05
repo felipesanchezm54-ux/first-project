@@ -83,3 +83,10 @@
   for = "/vendor/webgazer/mediapipe/face_mesh/*.data"
   [headers.values]
     Content-Type = "application/octet-stream"
+
+# Prototipo 2 (mapa de decisión): herramienta de investigación, fuera de buscadores y sin caché
+[[headers]]
+  for = "/mapa/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

@@ -7,6 +7,7 @@ Landing de validación con expertos. La página es el primer estudio de atenció
 ```
 index.html          Landing (cada sección tiene data-aoi)
 gracias.html        Confirmación del formulario de contacto
+mapa/index.html     Prototipo 2: mapa de decisión y guía de entrevista (/mapa, sin indexar)
 privacidad.html     Política de datos (Ley 1581 de 2012, Decreto 1377 de 2013)
 panel.html          Panel de resultados (/panel, con contraseña)
 404.html
@@ -101,3 +102,10 @@ Netlify Drop no sirve: no ejecuta funciones.
 ## Reglas de contenido
 
 Sin testimonios, logos, clientes ni cifras inventadas. La marca de la demo (Vereda Lumbre) es ficticia y está rotulada. Los casos son ilustrativos. Los precios son de referencia del piloto.
+
+## Prototipo 2 · Mapa de decisión (`/mapa/`)
+
+Página independiente para las entrevistas de validación: mapa del recorrido, guía de entrevista en 4 pasos y resultados con umbrales. Está fuera de buscadores (`noindex`) y sin caché.
+
+- **Dónde quedan los datos:** en el `localStorage` del navegador de quien hace la entrevista, no en Netlify. Para no perderlos, descarga el **CSV** y el **respaldo JSON** desde la pestaña Resultados al terminar cada sesión. El JSON se puede volver a importar en el mismo lugar.
+- **Privacidad:** cada persona se registra con un código anónimo y solo se guarda si autorizó el registro.

@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mapa de decisión de mercadeo · Prototipo 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#06080F;--panel:#0D1220;--panel-2:#111830;--line:#1E2740;--line-2:#2A3550;--text:#EEF2FA;--soft:#B7C1D6;--muted:#9AA6BF;--cyan:#22D3EE;--blue:#4C7DFF;--mag:#FF3D8B;--amb:#FFB21E;--grn:#2EE6A6;--red:#FF3D3D;
+--display:'Big Shoulders Display',Impact,sans-serif;--sans:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--r:20px;--g:clamp(16px,4vw,56px);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.5}
+body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;background-attachment:fixed;background-color:var(--ink);background-blend-mode:normal}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(34,211,238,.08),transparent 60%),linear-gradient(rgba(6,8,15,.86),rgba(6,8,15,.86));pointer-events:none;z-index:-1}
+a{color:var(--cyan)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(var(--g),env(safe-area-inset-left,0px));padding-right:max(var(--g),env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:0;z-index:20;background:rgba(6,8,15,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:2px;text-decoration:none;color:var(--text)}
+.brand small{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:400;margin-left:10px}
+nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.tabs a{color:var(--soft);text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid transparent}
+nav.tabs a.on{color:var(--ink);background:var(--cyan)}
+nav.tabs a:not(.on):hover{border-color:var(--line-2)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
+h1,h2,h3{margin:0}
+.display{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.95;letter-spacing:.5px}
+.hero{padding:56px 0 28px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(44px,6.4vw,84px)}
+.hero h1 em{font-style:normal;color:var(--cyan)}
+.lead{color:var(--soft);font-size:18px;max-width:60ch;margin:18px 0 0}
+.persona{background:var(--panel);border:1px solid var(--line-2);border-radius:var(--r);padding:22px;display:grid;gap:10px}
+.persona .row{display:flex;gap:10px;align-items:flex-start}
+.persona .k{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;min-width:96px;padding-top:3px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:1px;border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;color:var(--soft)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--amb);display:inline-block}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:13px 24px;font-weight:700;border:1px solid var(--line-2);background:transparent;cursor:pointer;text-decoration:none;color:var(--text);font-size:15px}
+.btn.pri{background:var(--amb);color:#111;border-color:var(--amb)}
+.btn.cy{background:var(--cyan);color:#041318;border-color:var(--cyan)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:8px 14px;font-size:13px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+
+/* MAPA */
+.mapbox{border:1px solid var(--line-2);border-radius:var(--r);background:rgba(13,18,32,.72);overflow-x:auto;margin:10px 0 30px}
+.map{display:grid;grid-template-columns:170px repeat(6,minmax(180px,1fr));min-width:1240px}
+.lane{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);padding:16px 14px;border-top:1px solid var(--line);display:flex;align-items:flex-start;gap:8px;position:sticky;left:0;background:var(--panel);z-index:2}
+.lane b{display:block;width:8px;height:8px;border-radius:2px;margin-top:4px;flex:none}
+.cell{padding:14px;border-top:1px solid var(--line);border-left:1px solid var(--line);font-size:14px;color:var(--soft);transition:background .2s}
+.cell ul{margin:0;padding-left:16px}.cell li{margin-bottom:4px}
+.col-on{background:rgba(34,211,238,.06)}
+.st{cursor:pointer;padding:18px 14px 14px;position:relative}
+.st .n{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.st h3{overflow-wrap:anywhere;font-family:var(--display);font-size:26px;text-transform:uppercase;line-height:1;margin-top:6px;color:var(--text)}
+.st p{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.st .hot{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:11px;background:var(--mag);color:#fff;border-radius:999px;padding:2px 8px;display:none}
+.st.isHot .hot{display:inline-block}
+.quote{font-style:italic;color:var(--text)}
+.pain{display:flex;flex-direction:column;gap:6px}
+.chip{border:1px solid rgba(255,61,139,.45);background:rgba(255,61,139,.08);color:#FFD0E2;border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.35}
+.chip.src{border-color:rgba(76,125,255,.45);background:rgba(76,125,255,.08);color:#D6E2FF}
+.chip.add{border-color:rgba(46,230,166,.5);background:rgba(46,230,166,.08);color:#CFFBEA}
+.emo-row{grid-column:1/-1;display:grid;grid-template-columns:170px 1fr;border-top:1px solid var(--line)}
+.emo-row .lane{border-top:0}
+.emo-svg{width:100%;height:170px;display:block}
+.curve{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw 1.8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-14px 0 26px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:22px;height:3px;border-radius:2px;display:inline-block}
+.note{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.5px}
+
+/* drawer */
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line-2);z-index:40;transform:translateX(100%);transition:transform .3s;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.drawer.open{transform:none}
+.drawer .x{position:absolute;top:16px;right:16px}
+.drawer h2{font-family:var(--display);font-size:40px;text-transform:uppercase;line-height:1;margin:8px 0 16px}
+.drawer h4{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;margin:18px 0 8px}
+
+/* formularios */
+.steps{display:flex;gap:8px;margin:28px 0 20px;flex-wrap:wrap}
+.steps div{font-family:var(--mono);font-size:12px;letter-spacing:1px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.steps div.on{border-color:var(--cyan);color:var(--cyan)}
+.steps div.ok{border-color:var(--grn);color:var(--grn)}
+.card{background:rgba(13,18,32,.9);border:1px solid var(--line-2);border-radius:var(--r);padding:clamp(18px,3vw,32px);margin-bottom:22px}
+.card h2{font-family:var(--display);font-size:clamp(30px,4vw,44px);text-transform:uppercase;line-height:1}
+.card .sub{color:var(--soft);margin:10px 0 20px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--soft);font-weight:600}
+input[type=text],input[type=date],input[type=month],input[type=number],select,textarea{background:var(--ink);border:1px solid var(--line-2);border-radius:12px;padding:11px 13px;font-size:15px;color:var(--text);width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.q{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.q .qn{font-family:var(--display);font-size:34px;color:var(--cyan);line-height:1}
+.q .qt{font-weight:600;margin-bottom:4px}
+.q .qh{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.5px;margin-bottom:10px}
+.scale{display:flex;gap:8px;flex-wrap:wrap}
+.scale button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line-2);background:var(--ink);font-weight:700;cursor:pointer;font-size:17px}
+.scale button.on{background:var(--amb);color:#111;border-color:var(--amb)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--soft);cursor:pointer;padding:6px 0}
+.check input{width:20px;height:20px;accent-color:var(--cyan);margin-top:2px;flex:none}
+.flag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;padding:6px 12px;border-radius:999px}
+.flag.yes{background:rgba(46,230,166,.12);color:var(--grn);border:1px solid rgba(46,230,166,.4)}
+.flag.no{background:rgba(255,61,61,.1);color:#FF9C9C;border:1px solid rgba(255,61,61,.4)}
+.lock{display:flex;align-items:center;gap:14px;border:1px dashed var(--line-2);border-radius:14px;padding:16px;color:var(--muted);font-size:14px;margin-top:16px}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.err{color:#FF9C9C;font-size:14px;min-height:20px}
+
+/* corrección del mapa */
+.fix{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.fx{background:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fx.hot{border-color:var(--mag);box-shadow:0 0 0 1px var(--mag),0 0 30px rgba(255,61,139,.2)}
+.fx .t{font-family:var(--display);font-size:20px;text-transform:uppercase;line-height:1}
+.fx .n{font-family:var(--mono);font-size:11px;color:var(--cyan)}
+.fx button.mk{border:1px solid var(--line-2);background:transparent;border-radius:10px;padding:8px;font-size:12px;font-weight:700;cursor:pointer}
+.fx.hot button.mk{background:var(--mag);border-color:var(--mag);color:#fff}
+.fx input[type=range]{width:100%;accent-color:var(--cyan)}
+.emo-l{font-family:var(--mono);font-size:11px;color:var(--soft);text-align:center}
+.fx textarea{min-height:64px;font-size:13px}
+.pp{display:flex;flex-direction:column;gap:6px}
+.pp label{font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:flex-start;cursor:pointer}
+.pp input{accent-color:var(--mag);margin-top:2px;flex:none}
+
+/* resultados */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0}
+.kpi{background:rgba(13,18,32,.9);border:1px solid var(--line-2);border-radius:var(--r);padding:20px}
+.kpi .l{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-family:var(--display);font-size:56px;font-weight:800;line-height:1;margin:10px 0 6px}
+.kpi .s{font-size:13px;color:var(--soft)}
+.st-pill{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:11px;border-radius:999px;padding:3px 10px;border:1px solid var(--line-2);color:var(--muted)}
+.st-pill.ok{color:var(--grn);border-color:rgba(46,230,166,.5)}
+.st-pill.bad{color:#FF9C9C;border-color:rgba(255,61,61,.5)}
+.heat{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.hc{border-radius:14px;padding:14px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line-2)}
+.hc .t{font-weight:700;font-size:14px}
+.hc .v{font-family:var(--display);font-size:44px;line-height:1}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px;border-bottom:1px solid var(--line-2)}
+.tb td{padding:10px;border-bottom:1px solid var(--line);color:var(--soft);vertical-align:top}
+.scroll{overflow-x:auto}
+.empty{color:var(--muted);padding:26px;text-align:center;border:1px dashed var(--line-2);border-radius:16px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 calc(28px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.toast{opacity:0;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);background:var(--grn);color:#04140D;font-weight:700;padding:12px 20px;border-radius:999px;transition:transform .3s;z-index:60}
+.toast.show{transform:translateX(-50%);opacity:1}
+[hidden]{display:none!important}
+@media (max-width:980px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.fix{grid-template-columns:repeat(2,minmax(0,1fr))}.heat{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr}}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.fix{grid-template-columns:1fr}.heat{grid-template-columns:1fr 1fr}nav.tabs a{padding:6px 10px;font-size:13px}.brand small{display:none}}
+@media print{header.top,footer,.actions,.bar{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#mapa">PRCPTA<small>PROTOTIPO 2 · MAPA DE DECISIÓN</small></a>
+  <nav class="tabs" id="tabs">
+    <a href="#mapa" data-v="mapa">Mapa</a>
+    <a href="#entrevista" data-v="entrevista">Entrevista</a>
+    <a href="#resultados" data-v="resultados">Resultados</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- ========== VISTA MAPA ========== -->
+<section id="v-mapa" class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Customer Journey Map · versión 1 (supuesto inicial)</div>
+      <h1 class="display" style="margin-top:14px">¿Cómo se decide hoy<br><em>un empaque o una campaña?</em></h1>
+      <p class="lead">Este mapa representa, como supuesto, el proceso que sigue un responsable de mercadeo de una mediana empresa cuando debe relanzar un empaque o una campaña. No es un resultado: se construyó para corregirlo con cada persona entrevistada.</p>
+      <div class="actions">
+        <a class="btn pri" href="#entrevista">Iniciar entrevista →</a>
+        <button class="btn" id="replay">Ver la curva emocional</button>
+      </div>
+    </div>
+    <aside class="persona">
+      <div class="badge"><i></i>Persona ilustrativa · no es un cliente real</div>
+      <div class="row"><span class="k">Rol</span><span>Responsable de mercadeo o decisor de una mediana empresa del Valle de Aburrá</span></div>
+      <div class="row"><span class="k">Escenario</span><span>Debe relanzar un empaque o una campaña en los próximos meses</span></div>
+      <div class="row"><span class="k">Objetivo</span><span>Tomar una decisión que pueda defender ante la gerencia</span></div>
+      <div class="row"><span class="k">Supuesto</span><span>Decide con información parcial y le cuesta convertir los estudios en acciones</span></div>
+    </aside>
+  </div>
+  <div class="mapbox"><div class="map" id="map"></div></div>
+  <div class="legend">
+    <span><i style="background:var(--cyan)"></i>Emoción supuesta (v1)</span>
+    <span id="lg-avg" hidden><i style="background:var(--amb)"></i>Promedio de los entrevistados</span>
+    <span><i style="background:var(--mag)"></i>Punto de dolor</span>
+    <span class="note">Toca una etapa para ver el detalle</span>
+  </div>
+</section>
+
+<!-- ========== VISTA ENTREVISTA ========== -->
+<section id="v-entrevista" class="wrap" hidden>
+  <div class="steps" id="steps">
+    <div data-s="0">0 · Preparación</div><div data-s="1">1 · Relato libre (H2)</div><div data-s="2">2 · Corrección del mapa</div><div data-s="3">3 · Landing (H1) y cierre</div>
+  </div>
+
+  <!-- 0 -->
+  <div class="card" data-step="0">
+    <div class="eyebrow">Paso 0</div>
+    <h2>Preparación y filtro</h2>
+    <p class="sub">Registra el código anónimo y verifica que la persona pertenece al segmento. No escribas nombres ni datos de contacto en esta herramienta.</p>
+    <div class="grid3">
+      <label class="f">Código del entrevistado<input type="text" id="f-code" maxlength="12"></label>
+      <label class="f">Fecha<input type="date" id="f-date"></label>
+      <label class="f">Modalidad<select id="f-mode"><option>Virtual</option><option>Presencial</option></select></label>
+      <label class="f">Cargo<input type="text" id="f-role" placeholder="Ej.: jefe de mercadeo"></label>
+      <label class="f">Sector<input type="text" id="f-sector" placeholder="Ej.: alimentos"></label>
+      <label class="f">Municipio<select id="f-city"><option value="">Seleccionar</option><option>Medellín</option><option>Envigado</option><option>Itagüí</option><option>Sabaneta</option><option>Bello</option><option>La Estrella</option><option>Caldas</option><option>Copacabana</option><option>Girardota</option><option>Barbosa</option><option>Otro (fuera del Valle de Aburrá)</option></select></label>
+    </div>
+    <div style="margin-top:14px">
+      <label class="check"><input type="checkbox" id="f-size">La empresa es mediana y tiene un área o responsable de mercadeo.</label>
+      <label class="check"><input type="checkbox" id="f-decides">La persona participa directamente en decisiones de empaques, campañas o puntos de venta.</label>
+      <label class="check"><input type="checkbox" id="f-consent"><span>La persona autorizó el registro anónimo de sus respuestas con fines académicos (Ley 1581 de 2012).</span></label>
+    </div>
+    <div class="bar"><span class="err" id="e0"></span><button class="btn cy" id="go1">Continuar al relato →</button></div>
+  </div>
+
+  <!-- 1 -->
+  <div class="card" data-step="1" hidden>
+    <div class="eyebrow">Paso 1 · Módulo H2 · Antes de mostrar el mapa o la oferta</div>
+    <h2>Relato libre del episodio</h2>
+    <p class="sub">Haz las preguntas sin mencionar PRCPTA, neuromarketing ni inteligencia artificial. Registra lo que la persona cuenta con sus palabras.</p>
+    <div id="qs"></div>
+    <div class="q"><div class="qn">·</div><div>
+      <div class="qt">Clasificación del episodio (la hace el entrevistador)</div>
+      <div class="qh">Marca el tipo de dificultad relatada; puede ser más de uno</div>
+      <label class="check"><input type="checkbox" id="t-evid">Insuficiencia de información sobre el consumidor</label>
+      <label class="check"><input type="checkbox" id="t-act">Dificultad para convertir investigación en decisiones</label>
+      <label class="check"><input type="checkbox" id="t-other">Otra dificultad no relacionada</label>
+      <div style="margin-top:10px" id="elig"></div>
+    </div></div>
+    <div class="lock">🔒 El mapa se desbloquea al guardar el relato. Así el relato espontáneo queda registrado antes de cualquier estímulo.</div>
+    <div class="bar"><button class="btn" data-back="0">← Volver</button><span class="err" id="e1"></span><button class="btn cy" id="go2">Guardar relato y mostrar el mapa →</button></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card" data-step="2" hidden>
+    <div class="eyebrow">Paso 2 · Pregunta 8</div>
+    <h2>¿Qué pasos faltan y dónde está la mayor dificultad?</h2>
+    <p class="sub">Muestra el mapa a la persona. Marca la etapa de mayor dificultad, ajusta la emoción que describe en cada etapa, señala los puntos de dolor que reconoce y anota los pasos que faltan.</p>
+    <div class="fix" id="fix"></div>
+    <label class="f" style="margin-top:18px">Comentarios sobre el mapa<textarea id="f-mapnote" placeholder="Lo que la persona corrigió o agregó con sus palabras"></textarea></label>
+    <div class="bar"><span class="err" id="e2"></span><button class="btn cy" id="go3">Guardar mapa corregido →</button></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card" data-step="3" hidden>
+    <div class="eyebrow">Paso 3 · Módulo H1 · Después del mapa</div>
+    <h2>Recorrido de la landing y cierre</h2>
+    <p class="sub">Abre la landing con la instrucción neutral: «Revise esta página como lo haría normalmente al conocer un nuevo proveedor». Para H1 solo cuenta una reunión aceptada o una solicitud formal de propuesta con soporte.</p>
+    <div class="actions" style="margin:0 0 18px"><a class="btn" href="https://prcpta.netlify.app/" target="_blank" rel="noopener">Abrir la landing ↗</a></div>
+    <div class="grid2">
+      <label class="f">¿Qué entiende que ofrece y a quién se dirige?<textarea id="h1-und"></textarea></label>
+      <label class="f">¿Qué le genera confianza o desconfianza?<textarea id="h1-trust"></textarea></label>
+      <label class="f">Precios y quién autorizaría el presupuesto<textarea id="h1-price"></textarea></label>
+      <label class="f">Información adicional que necesitaría<textarea id="h1-need"></textarea></label>
+    </div>
+    <div class="q" style="margin-top:12px"><div class="qn">4</div><div><div class="qt">¿Qué tan clara considera la propuesta?</div><div class="qh">1 = nada clara · 5 = muy clara</div><div class="scale" id="h1-clar"></div></div></div>
+    <div class="q"><div class="qn">7</div><div>
+      <div class="qt">¿Desea programar una reunión posterior o recibir una propuesta económica?</div>
+      <label class="check"><input type="checkbox" id="h1-meet">Aceptó una reunión posterior</label>
+      <label class="check"><input type="checkbox" id="h1-prop">Solicitó formalmente una propuesta económica</label>
+      <label class="f" style="margin-top:8px">Soporte verificable (agenda, correo, fecha)<input type="text" id="h1-proof" placeholder="Ej.: invitación enviada el 9 de diciembre"></label>
+    </div></div>
+    <label class="f">Notas del entrevistador<textarea id="f-notes"></textarea></label>
+    <div class="bar"><button class="btn" data-back="2">← Volver al mapa</button><span class="err" id="e3"></span><button class="btn pri" id="finish">Finalizar y guardar entrevista ✓</button></div>
+  </div>
+</section>
+
+<!-- ========== VISTA RESULTADOS ========== -->
+<section id="v-resultados" class="wrap" hidden>
+  <div style="padding-top:44px">
+    <div class="eyebrow">Síntesis en vivo · datos guardados en este navegador</div>
+    <h1 class="display" style="font-size:clamp(40px,5.6vw,72px);margin-top:12px">Resultados del <em style="font-style:normal;color:var(--cyan)">Momento 1</em></h1>
+    <p class="lead">Los umbrales se fijaron antes de entrevistar. Mientras haya menos de diez entrevistas elegibles el estado es «En curso».</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="eyebrow">Mapa de calor</div>
+    <h2 style="font-size:32px;margin-top:6px">Etapa de mayor dificultad</h2>
+    <p class="sub">Número de entrevistados que señalaron cada etapa como la de mayor dificultad.</p>
+    <div class="heat" id="heat"></div>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Mapa corregido</div>
+    <h2 style="font-size:32px;margin-top:6px">Pasos agregados por los entrevistados</h2>
+    <div id="adds" style="margin-top:16px"></div>
+  </div>
+  <div class="card">
+    <div class="bar" style="margin-top:0"><div><div class="eyebrow">Registro</div><h2 style="font-size:32px;margin-top:6px">Entrevistas</h2></div>
+      <div class="actions" style="margin:0">
+        <button class="btn sm" id="x-csv">Descargar CSV</button>
+        <button class="btn sm" id="x-json">Descargar respaldo JSON</button>
+        <label class="btn sm" style="cursor:pointer">Importar respaldo<input type="file" id="x-imp" accept="application/json" hidden></label>
+      </div></div>
+    <div class="scroll" style="margin-top:16px"><table class="tb" id="tb"></table></div>
+  </div>
+</section>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="btn sm x" id="dx">Cerrar ✕</button>
+  <div id="dbody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<footer><div class="wrap">
+  <span>Prototipo exploratorio de la hipótesis de problema (H2) · Trabajo de grado, modalidad Desarrollo Empresarial · Universidad CEIPA</span>
+  <span class="note">Versión 1 · 5 de diciembre de 2026</span>
+</div></footer>
+
+<script>
+const VERSION = 'v1 · 2026-12-05';
+const KEY = 'prcpta_cjm_v1';
+const EMO = ['Frustración','Duda','Neutral','Confianza','Satisfacción'];
+const STAGES = [
+ {id:'detecta',t:'Detecta la necesidad',s:'Las ventas cambian, llega un lanzamiento o la competencia se mueve.',
+  a:['Revisa ventas y rotación','Recibe una solicitud de la gerencia','Observa a la competencia'],
+  f:['Reportes de ventas','Comentarios de la fuerza comercial'],
+  q:'«Algo no está funcionando, pero no sé bien qué es.»',e:-0.5,
+  p:['La señal llega tarde','No se sabe si el problema es el producto, el empaque o el mensaje']},
+ {id:'busca',t:'Busca información',s:'Reúne lo que tiene a mano para entender la situación.',
+  a:['Pide datos al equipo','Revisa encuestas o estudios previos','Consulta a la agencia'],
+  f:['Encuestas','Redes sociales y analítica web','Proveedores'],
+  q:'«Tengo datos, pero ninguno me dice qué hacer.»',e:-1.1,
+  p:['Información dispersa','Los estudios tardan o cuestan','Lo que el cliente dice no coincide con lo que hace']},
+ {id:'evalua',t:'Evalúa alternativas',s:'Compara propuestas creativas o versiones del empaque.',
+  a:['Compara propuestas','Hace una prueba informal o un grupo focal','Pide opiniones internas'],
+  f:['Agencia','Comité interno','Criterio de la gerencia'],
+  q:'«Todas las opciones se ven bien en la presentación.»',e:-0.8,
+  p:['Se decide por preferencia interna','No hay un criterio común para comparar']},
+ {id:'decide',t:'Decide y aprueba',s:'Presenta la opción elegida y defiende el presupuesto.',
+  a:['Presenta a la gerencia','Justifica la inversión','Ajusta por costos'],
+  f:['Gerencia','Finanzas'],
+  q:'«Tengo que defender esto sin evidencia sólida.»',e:-1.5,
+  p:['Es difícil justificar la inversión','La decisión recae en el cargo más alto']},
+ {id:'lanza',t:'Lanza',s:'Produce y activa las piezas en el mercado.',
+  a:['Produce piezas o empaques','Activa el punto de venta','Informa al equipo comercial'],
+  f:['Proveedores','Agencia','Equipo comercial'],
+  q:'«Ya no hay vuelta atrás.»',e:0.7,
+  p:['Los errores detectados tarde son costosos','El equipo comercial no conoce el porqué de la decisión']},
+ {id:'mide',t:'Mide y aprende',s:'Revisa qué pasó después del lanzamiento.',
+  a:['Revisa ventas y métricas digitales','Recoge comentarios de clientes y vendedores'],
+  f:['Ventas','CRM','Redes sociales'],
+  q:'«Vendimos, pero ¿fue por el empaque o por la promoción?»',e:-0.4,
+  p:['Es difícil atribuir los resultados','El aprendizaje no queda documentado']}
+];
+const QS = [
+ ['1','Cuénteme la última decisión relevante sobre un empaque, una campaña o un punto de venta. ¿Cuándo ocurrió?','Situación, rol y fecha aproximada','q1',true],
+ ['2','¿Qué información tenía disponible y cómo la obtuvo?','Fuentes y métodos actuales','q2'],
+ ['3','¿Qué dificultades encontró al tomar esa decisión?','Relato libre, sin sugerir respuestas','q3'],
+ ['4','¿Qué consecuencias tuvo esa dificultad? ¿Puede dar un ejemplo?','Tiempo, reproceso, costo o incertidumbre','q4'],
+ ['5','¿Cuántas veces ha enfrentado algo similar en los últimos seis meses?','Frecuencia declarada','q5',false,'num'],
+ ['6','En una escala de 1 a 5, ¿qué prioridad tiene resolver esa dificultad y por qué?','1 = nada prioritaria · 5 = muy prioritaria','q6',false,'scale'],
+ ['7','¿Cómo resuelve hoy esa dificultad? ¿Qué limita esa alternativa?','Alternativas actuales y sus límites','q7']
+];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let mem = [];
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return mem; } };
+const save = d => { mem = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
+const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); };
+
+/* ---------- MAPA ---------- */
+function avgCurve(){
+  const d = load().filter(r => r.map);
+  if (!d.length) return null;
+  return STAGES.map(s => d.reduce((a, r) => a + (+r.map.emo[s.id]), 0) / d.length);
+}
+function hotCounts(){ const c = {}; load().forEach(r => { if (r.map && r.map.hot) c[r.map.hot] = (c[r.map.hot] || 0) + 1; }); return c; }
+function curvePath(vals, W, H){
+  const pts = vals.map((v, i) => [W * (i + .5) / vals.length, H / 2 - v * (H * .2)]);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++){ const [x0,y0] = pts[i-1], [x1,y1] = pts[i], cx = (x0 + x1) / 2; d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+  return {d, pts};
+}
+function renderMap(){
+  const m = $('#map'), hc = hotCounts(), mx = Math.max(0, ...Object.values(hc));
+  let h = '<div class="lane" style="border-top:0"><b style="background:var(--cyan)"></b>Etapa</div>';
+  STAGES.forEach((s, i) => h += `<div class="cell st ${hc[s.id] && hc[s.id] === mx ? 'isHot' : ''}" data-i="${i}" style="border-top:0"><span class="hot">${hc[s.id] || ''} ▲</span><div class="n">0${i+1}</div><h3>${s.t}</h3><p>${s.s}</p></div>`);
+  const lanes = [['Acciones','var(--soft)', s => '<ul>' + s.a.map(x => `<li>${x}</li>`).join('') + '</ul>'],
+    ['Fuentes de información','var(--blue)', s => '<div class="pain">' + s.f.map(x => `<span class="chip src">${x}</span>`).join('') + '</div>'],
+    ['Lo que piensa','var(--amb)', s => `<span class="quote">${s.q}</span>`]];
+  lanes.forEach(([n, c, fn]) => { h += `<div class="lane"><b style="background:${c}"></b>${n}</div>`; STAGES.forEach((s, i) => h += `<div class="cell" data-i="${i}">${fn(s)}</div>`); });
+  h += `<div class="emo-row"><div class="lane"><b style="background:var(--cyan)"></b>Emoción</div><div style="border-left:1px solid var(--line)"><svg class="emo-svg" id="emo" viewBox="0 0 1070 170" preserveAspectRatio="none"></svg></div></div>`;
+  h += `<div class="lane"><b style="background:var(--mag)"></b>Puntos de dolor</div>`;
+  STAGES.forEach((s, i) => h += `<div class="cell" data-i="${i}"><div class="pain">${s.p.map(x => `<span class="chip">${x}</span>`).join('')}</div></div>`);
+  m.innerHTML = h;
+  drawEmo();
+  $$('#map [data-i]').forEach(el => {
+    el.addEventListener('mouseenter', () => $$(`#map [data-i="${el.dataset.i}"]`).forEach(c => c.classList.add('col-on')));
+    el.addEventListener('mouseleave', () => $$('#map .col-on').forEach(c => c.classList.remove('col-on')));
+    el.addEventListener('click', () => openStage(+el.dataset.i));
+  });
+}
+function drawEmo(){
+  const svg = $('#emo'); if (!svg) return;
+  const W = 1070, H = 170, base = curvePath(STAGES.map(s => s.e), W, H), avg = avgCurve();
+  let g = `<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#2A3550" stroke-dasharray="4 6"/>`;
+  g += `<text x="8" y="22" fill="#9AA6BF" font-family="JetBrains Mono" font-size="11">+ CONFIANZA</text><text x="8" y="${H-10}" fill="#9AA6BF" font-family="JetBrains Mono" font-size="11">− FRUSTRACIÓN</text>`;
+  for (let i = 1; i < 6; i++) g += `<line x1="${W*i/6}" x2="${W*i/6}" y1="0" y2="${H}" stroke="#1E2740"/>`;
+  g += `<path class="curve draw" d="${base.d}" stroke="#22D3EE"/>`;
+  base.pts.forEach(([x, y], i) => g += `<circle cx="${x}" cy="${y}" r="7" fill="#06080F" stroke="${STAGES[i].e < -1 ? '#FF3D8B' : '#22D3EE'}" stroke-width="3"/>`);
+  if (avg){ const a = curvePath(avg, W, H); g += `<path class="curve draw" d="${a.d}" stroke="#FFB21E" stroke-dasharray="8 6" style="animation-delay:.6s"/>`; a.pts.forEach(([x,y]) => g += `<circle cx="${x}" cy="${y}" r="5" fill="#FFB21E"/>`); $('#lg-avg').hidden = false; }
+  svg.innerHTML = g;
+}
+function openStage(i){
+  const s = STAGES[i], hc = hotCounts()[s.id] || 0;
+  const adds = load().flatMap(r => r.map && r.map.add[s.id] ? [r.map.add[s.id]] : []);
+  $('#dbody').innerHTML = `<div class="eyebrow">Etapa 0${i+1} de 06</div><h2>${s.t}</h2><p style="color:var(--soft)">${s.s}</p>
+   <h4>Lo que piensa</h4><p class="quote">${s.q}</p>
+   <h4>Emoción supuesta</h4><p>${EMO[Math.round(s.e) + 2]} (${s.e > 0 ? '+' : ''}${s.e})</p>
+   <h4>Puntos de dolor supuestos</h4><div class="pain">${s.p.map(x => `<span class="chip">${x}</span>`).join('')}</div>
+   <h4>Evidencia de las entrevistas</h4><p>${hc} entrevistado${hc === 1 ? '' : 's'} la señalaron como la etapa de mayor dificultad.</p>
+   ${adds.length ? '<div class="pain">' + adds.map(x => `<span class="chip add">${esc(x)}</span>`).join('') + '</div>' : '<p class="note">Aún no hay pasos agregados.</p>'}`;
+  $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false');
+}
+$('#dx').onclick = () => { $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); };
+$('#replay').onclick = () => { drawEmo(); document.querySelector('.emo-row').scrollIntoView({behavior:'smooth', block:'center'}); };
+
+/* ---------- ENTREVISTA ---------- */
+let cur = null;
+function blank(){
+  const n = load().length + 1;
+  return {id: Date.now().toString(36), version: VERSION, code: 'E' + String(n).padStart(2, '0'), date: new Date().toISOString().slice(0, 10), mode: 'Virtual',
+    role: '', sector: '', city: '', size: false, decides: false, consent: false, h2: {}, types: {}, eligible: null, h2SavedAt: null,
+    map: null, h1: {}, notes: '', done: false};
+}
+function setStep(n){
+  $$('[data-step]').forEach(c => c.hidden = +c.dataset.step !== n);
+  $$('#steps div').forEach(d => { const s = +d.dataset.s; d.className = s === n ? 'on' : (s < n ? 'ok' : ''); });
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function fill0(){ ['code','date','mode','role','sector','city'].forEach(k => $('#f-' + k).value = cur[k]); $('#f-size').checked = cur.size; $('#f-decides').checked = cur.decides; $('#f-consent').checked = cur.consent; }
+function buildQs(){
+  $('#qs').innerHTML = QS.map(([n, t, h, id, date, kind]) => `<div class="q"><div class="qn">${n}</div><div><div class="qt">${t}</div><div class="qh">${h}</div>${
+    kind === 'scale' ? `<div class="scale" data-scale="${id}">${[1,2,3,4,5].map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><textarea id="${id}-why" placeholder="¿Por qué?" style="margin-top:10px"></textarea>` :
+    kind === 'num' ? `<input type="number" id="${id}" min="0" max="99" style="max-width:140px">` :
+    `<textarea id="${id}"></textarea>${date ? `<label class="f" style="margin-top:10px">Mes aproximado del episodio<input type="month" id="q1-month" style="max-width:220px"></label>` : ''}`}</div></div>`).join('');
+  $$('[data-scale]').forEach(sc => sc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sc.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sc.dataset.val = b.dataset.v; evalElig(); }));
+  ['q1','q4','q1-month'].forEach(id => $('#' + id).addEventListener('input', evalElig));
+  ['t-evid','t-act','t-other'].forEach(id => $('#' + id).addEventListener('change', evalElig));
+}
+function monthsAgo(m){ if (!m) return null; const [y, mo] = m.split('-').map(Number), now = new Date(); return (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - mo); }
+function evalElig(){
+  const ago = monthsAgo($('#q1-month').value), rel = $('#t-evid').checked || $('#t-act').checked;
+  const ctx = $('#q1').value.trim().length > 10, cons = $('#q4').value.trim().length > 10;
+  const ok = ago !== null && ago >= 0 && ago <= 6 && rel && ctx && cons;
+  const pr = +($('[data-scale="q6"]').dataset.val || 0);
+  $('#elig').innerHTML = `<span class="flag ${ok ? 'yes' : 'no'}">${ok ? '✓ Episodio elegible para H2' : '✕ Aún no es elegible'}</span> ` +
+    `<span class="flag ${ok && pr >= 4 ? 'yes' : 'no'}">${ok && pr >= 4 ? '✓ Prioritario (4 o 5)' : 'Prioridad: ' + (pr || '—')}</span>` +
+    `<div class="note" style="margin-top:8px">Elegible = ocurrió en los últimos seis meses, se relaciona con el problema y tiene contexto y consecuencia.</div>`;
+  return {ok, pr};
+}
+function buildFix(){
+  const m = cur.map || {hot: null, emo: Object.fromEntries(STAGES.map(s => [s.id, Math.round(s.e)])), pains: {}, add: {}, note: ''};
+  cur.map = m;
+  $('#fix').innerHTML = STAGES.map((s, i) => `<div class="fx ${m.hot === s.id ? 'hot' : ''}" data-id="${s.id}">
+     <div class="n">0${i+1}</div><div class="t">${s.t}</div>
+     <button type="button" class="mk">${m.hot === s.id ? '● Mayor dificultad' : 'Marcar mayor dificultad'}</button>
+     <input type="range" min="-2" max="2" step="1" value="${m.emo[s.id]}" aria-label="Emoción en ${s.t}"><div class="emo-l">${EMO[+m.emo[s.id] + 2]}</div>
+     <div class="pp">${s.p.map((p, j) => `<label><input type="checkbox" data-p="${j}" ${(m.pains[s.id] || []).includes(j) ? 'checked' : ''}>${p}</label>`).join('')}</div>
+     <textarea placeholder="Paso que falta">${esc(m.add[s.id] || '')}</textarea></div>`).join('');
+  $$('.fx').forEach(fx => {
+    const id = fx.dataset.id;
+    fx.querySelector('.mk').onclick = () => { m.hot = m.hot === id ? null : id; buildFix(); };
+    fx.querySelector('input[type=range]').oninput = e => { m.emo[id] = +e.target.value; fx.querySelector('.emo-l').textContent = EMO[+e.target.value + 2]; };
+    fx.querySelectorAll('[data-p]').forEach(c => c.onchange = () => { m.pains[id] = [...fx.querySelectorAll('[data-p]:checked')].map(x => +x.dataset.p); });
+    fx.querySelector('textarea').oninput = e => { m.add[id] = e.target.value; };
+  });
+  $('#f-mapnote').value = m.note || '';
+}
+function buildH1(){
+  $('#h1-clar').innerHTML = [1,2,3,4,5].map(v => `<button type="button" data-v="${v}" class="${cur.h1.clar == v ? 'on' : ''}">${v}</button>`).join('');
+  $('#h1-clar').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur.h1.clar = +b.dataset.v; buildH1(); };
+}
+$('#go1').onclick = () => {
+  ['code','date','mode','role','sector','city'].forEach(k => cur[k] = $('#f-' + k).value.trim());
+  cur.size = $('#f-size').checked; cur.decides = $('#f-decides').checked; cur.consent = $('#f-consent').checked;
+  if (!cur.code) return $('#e0').textContent = 'Falta el código anónimo.';
+  if (!cur.consent) return $('#e0').textContent = 'Sin autorización no se registra la entrevista.';
+  $('#e0').textContent = (!cur.size || !cur.decides || !cur.city || cur.city.startsWith('Otro')) ? '' : '';
+  cur.inSegment = cur.size && cur.decides && cur.city && !cur.city.startsWith('Otro');
+  setStep(1);
+};
+$('#go2').onclick = () => {
+  const {ok, pr} = evalElig();
+  QS.forEach(([n,,,id,,kind]) => { cur.h2[id] = kind === 'scale' ? pr : $('#' + id).value.trim(); });
+  cur.h2.q6why = $('#q6-why').value.trim(); cur.h2.month = $('#q1-month').value;
+  cur.types = {evid: $('#t-evid').checked, act: $('#t-act').checked, other: $('#t-other').checked};
+  if (!cur.h2.q1 || !cur.h2.q3) return $('#e1').textContent = 'Registra al menos el episodio (1) y las dificultades (3).';
+  cur.eligible = ok; cur.priority = pr; cur.h2SavedAt = new Date().toISOString();
+  buildFix(); setStep(2);
+};
+$('#go3').onclick = () => { cur.map.note = $('#f-mapnote').value.trim(); cur.map.savedAt = new Date().toISOString();
+  if (!cur.map.hot) return $('#e2').textContent = 'Marca la etapa de mayor dificultad (o pregunta de nuevo).'; buildH1(); setStep(3); };
+$('#finish').onclick = () => {
+  cur.h1 = {...cur.h1, und: $('#h1-und').value.trim(), trust: $('#h1-trust').value.trim(), price: $('#h1-price').value.trim(), need: $('#h1-need').value.trim(),
+    meet: $('#h1-meet').checked, prop: $('#h1-prop').checked, proof: $('#h1-proof').value.trim()};
+  cur.notes = $('#f-notes').value.trim();
+  if ((cur.h1.meet || cur.h1.prop) && !cur.h1.proof) return $('#e3').textContent = 'Para contar en H1 se necesita un soporte verificable.';
+  cur.done = true; cur.finishedAt = new Date().toISOString();
+  const d = load().filter(r => r.id !== cur.id); d.push(cur); save(d);
+  toast('Entrevista ' + cur.code + ' guardada'); location.hash = '#resultados';
+};
+$$('[data-back]').forEach(b => b.onclick = () => setStep(+b.dataset.back));
+function startInterview(){ cur = blank(); fill0(); buildQs(); ['t-evid','t-act','t-other','h1-meet','h1-prop'].forEach(id => $('#' + id).checked = false);
+  ['h1-und','h1-trust','h1-price','h1-need','h1-proof','f-notes','f-mapnote'].forEach(id => $('#' + id).value = ''); ['e0','e1','e2','e3'].forEach(id => $('#' + id).textContent = ''); evalElig(); setStep(0); }
+
+/* ---------- RESULTADOS ---------- */
+function verdict(n, N, min){ if (N < 10) return ['En curso', '']; return n >= min ? ['Cumple el umbral', 'ok'] : ['No cumple', 'bad']; }
+function renderRes(){
+  const all = load().filter(r => r.done), seg = all.filter(r => r.inSegment), N = seg.length;
+  const h2a = seg.filter(r => r.eligible).length, h2b = seg.filter(r => r.eligible && r.priority >= 4).length;
+  const h1 = seg.filter(r => (r.h1.meet || r.h1.prop) && r.h1.proof).length;
+  const k = [['Entrevistas válidas', N, `${all.length} registradas · ${all.length - N} fuera del segmento`, null],
+    ['H2 · Problema', `${h2a}/${N}`, 'Episodio elegible · umbral 6 de 10', verdict(h2a, N, 6)],
+    ['H2 · Prioridad', `${h2b}/${N}`, 'Prioridad 4 o 5 · umbral 4 de 10', verdict(h2b, N, 4)],
+    ['H1 · Interés', `${h1}/${N}`, 'Reunión o propuesta con soporte · umbral 3 de 10', verdict(h1, N, 3)]];
+  $('#kpis').innerHTML = k.map(([l, v, s, st]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div>${st ? `<span class="st-pill ${st[1]}">${st[0]}</span>` : ''}</div>`).join('');
+  const hc = hotCounts(), mx = Math.max(1, ...Object.values(hc));
+  $('#heat').innerHTML = STAGES.map((s, i) => { const v = hc[s.id] || 0, a = v / mx; return `<div class="hc" style="background:rgba(255,61,139,${(a * .55).toFixed(2)});border-color:${v ? 'rgba(255,61,139,.6)' : 'var(--line-2)'}"><div class="note">0${i+1}</div><div class="t">${s.t}</div><div class="v">${v}</div></div>`; }).join('');
+  const adds = STAGES.map(s => [s, all.flatMap(r => r.map && r.map.add[s.id] ? [[r.code, r.map.add[s.id]]] : [])]).filter(x => x[1].length);
+  $('#adds').innerHTML = adds.length ? adds.map(([s, xs]) => `<div style="margin-bottom:14px"><div class="note">${s.t.toUpperCase()}</div><div class="pain" style="margin-top:6px">${xs.map(([c, t]) => `<span class="chip add"><b>${esc(c)}:</b> ${esc(t)}</span>`).join('')}</div></div>`).join('') : '<div class="empty">Todavía no hay pasos agregados.</div>';
+  $('#tb').innerHTML = all.length ? `<tr><th>Código</th><th>Fecha</th><th>Cargo · sector</th><th>Segmento</th><th>Episodio</th><th>Prioridad</th><th>Mayor dificultad</th><th>H1</th><th></th></tr>` +
+    all.map(r => `<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.date)}</td><td>${esc(r.role)} · ${esc(r.sector)}</td><td>${r.inSegment ? 'Sí' : 'No'}</td><td>${r.eligible ? 'Elegible' : 'No elegible'}</td><td>${r.priority || '—'}</td><td>${r.map && r.map.hot ? STAGES.find(s => s.id === r.map.hot).t : '—'}</td><td>${r.h1.meet ? 'Reunión ' : ''}${r.h1.prop ? 'Propuesta' : ''}${!r.h1.meet && !r.h1.prop ? '—' : ''}</td><td><button class="btn sm" data-del="${r.id}">Eliminar</button></td></tr>`).join('')
+    : '<tr><td><div class="empty">Aún no hay entrevistas registradas. Empieza en la pestaña Entrevista.</div></td></tr>';
+  $$('[data-del]').forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = '¿Confirmar?'; b.style.borderColor = 'var(--red)'; return; } save(load().filter(r => r.id !== b.dataset.del)); renderRes(); toast('Entrevista eliminada'); }; });
+}
+function dl(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$('#x-json').onclick = () => dl('prcpta-mapa-entrevistas.json', JSON.stringify(load(), null, 2), 'application/json');
+$('#x-csv').onclick = () => {
+  const cols = ['code','date','mode','role','sector','city','inSegment','h2.q1','h2.month','h2.q2','h2.q3','h2.q4','h2.q5','h2.q6','h2.q6why','h2.q7','types.evid','types.act','eligible','priority','map.hot',
+    ...STAGES.map(s => 'emo.' + s.id), ...STAGES.map(s => 'add.' + s.id), 'map.note','h1.clar','h1.und','h1.trust','h1.price','h1.need','h1.meet','h1.prop','h1.proof','notes','h2SavedAt','finishedAt','version'];
+  const get = (r, c) => { if (c.startsWith('emo.')) return r.map ? r.map.emo[c.slice(4)] : ''; if (c.startsWith('add.')) return r.map ? r.map.add[c.slice(4)] || '' : ''; return c.split('.').reduce((o, k) => o == null ? '' : o[k], r); };
+  const rows = [cols.join(';'), ...load().map(r => cols.map(c => '"' + String(get(r, c) ?? '').replace(/"/g, '""') + '"').join(';'))];
+  dl('prcpta-mapa-entrevistas.csv', '﻿' + rows.join('\n'), 'text/csv');
+};
+$('#x-imp').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const inc = JSON.parse(rd.result); const d = load(); inc.forEach(r => { if (!d.find(x => x.id === r.id)) d.push(r); }); save(d); renderRes(); toast(inc.length + ' registros importados'); } catch (err) { toast('Archivo no válido'); } }; rd.readAsText(f); };
+
+/* ---------- RUTAS ---------- */
+function route(){
+  $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden','true');
+  const v = (location.hash || '#mapa').slice(1), view = ['mapa','entrevista','resultados'].includes(v) ? v : 'mapa';
+  ['mapa','entrevista','resultados'].forEach(x => $('#v-' + x).hidden = x !== view);
+  $$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  if (view === 'mapa') renderMap();
+  if (view === 'entrevista' && (!cur || cur.done)) startInterview();
+  if (view === 'resultados') renderRes();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+mem = load(); route();
+</script>
+</body>
+</html>
