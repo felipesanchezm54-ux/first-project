@@ -321,6 +321,26 @@
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
       .js .reveal { opacity: 1; transform: none; }
     }
+
+    /* ============ RITMO: fondos y composiciones alternadas ============ */
+    #problema, #precios { --ink: #F4F1EA; --panel: #FFFFFF; --panel-2: #FBF9F4; --line: #DDD8CC; --line-2: #B9B3A5; --text: #0B1020; --soft: #2F3A55; --muted: #555F77; --cyan: #1D4ED8; --blue: #1D4ED8; --mag: #C4155E; background: #F4F1EA; color: var(--text); }
+    #problema .cmp__stage { background: radial-gradient(circle at 50% 40%, #18223E 0%, #0A0F1C 65%, #06080F 100%); box-shadow: 0 30px 70px rgba(11,16,32,.25); }
+    #problema .cmp__btn[aria-pressed="true"], #precios .plan { box-shadow: 0 18px 50px rgba(11,16,32,.08); }
+    #precios .plan.is-full { border-color: #1D4ED8; box-shadow: 0 0 0 1px #1D4ED8, 0 30px 70px rgba(29,78,216,.16); }
+    #precios .wrap > .label, #precios .h2, #etica .wrap > .label, #etica .h2 { text-align: center; margin-left: auto; margin-right: auto; }
+    #precios .wrap > .ref-note { text-align: center; }
+    #precios .btn--amb, #precios .btn--primary, #precios .plan.is-full .btn { color: #06080F; }
+    #casos { background: linear-gradient(180deg, #111830, #0D1220); border-block: 1px solid var(--line); }
+    #casos .case { background: var(--ink); }
+    #equipo { padding-block: clamp(56px, 7vw, 96px); }
+    #equipo .h2 { font-size: clamp(40px, 4.4vw, 62px); }
+    @media (min-width: 1080px) {
+      #equipo .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 48px; align-content: center; }
+      #equipo .wrap > .label { grid-column: 1; grid-row: 1; align-self: end; }
+      #equipo .h2 { grid-column: 1; grid-row: 2; align-self: start; }
+      #equipo .team { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; grid-template-columns: 180px minmax(0, 1fr); }
+    }
+    #contacto { background: radial-gradient(80% 90% at 85% 50%, rgba(255,178,30,.14), transparent 70%); }
   </style>
 </head>
 <body>
