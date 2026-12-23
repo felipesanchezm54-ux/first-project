@@ -89,16 +89,19 @@ function miniShare(s) {
 }
 
 function renderOpinions() {
-  const ops = data.sessions.filter(s => s.opinion);
+  const ops = data.opinions || [];
   const t = $('#ops');
   if (!ops.length) { t.innerHTML = '<tbody><tr><td class="empty">Aún no hay opiniones vinculadas a una sesión. Las que llegan sin medición quedan solo en Netlify Forms.</td></tr></tbody>'; return; }
-  t.innerHTML = `<thead><tr><th>Experto</th><th>Clar.</th><th>Cred.</th><th>Diseño</th><th>Recom.</th><th>Lo primero que entendió</th><th>Qué cambiaría</th><th>¿Pagaría?</th><th>Su atención</th><th></th></tr></thead><tbody>` +
-    ops.map(s => {
-      const o = s.opinion;
-      return `<tr><td>${esc(o.nombre || 'Anónimo')}<br><span class="muted small">${esc(o.rol || '')}</span><br><span class="mono muted small">${s.session_id.slice(0, 8)} · ${esc(s.device?.type)}</span></td>
+  const bySid = Object.fromEntries(data.sessions.map(s => [s.session_id, s]));
+  t.innerHTML = `<thead><tr><th>Experto</th><th>Clar.</th><th>Cred.</th><th>Diseño</th><th>Recom.</th><th>Lo primero que entendió</th><th>Qué cambiaría</th><th>¿Pagaría?</th><th>Atención de la sesión</th><th></th></tr></thead><tbody>` +
+    ops.map(o => {
+      const s = bySid[o.session_id] || { aoi_ms: {}, device: {} };
+      const shared = o.comparte_sesion > 1
+        ? `<br><span class="flag-shared" title="Estas opiniones se enviaron desde el mismo navegador, así que comparten el recorrido de atención: no se puede separar quién miró qué.">Sesión compartida · ${o.comparte_sesion} opiniones</span>` : '';
+      return `<tr><td>${esc(o.nombre || 'Anónimo')}<br><span class="muted small">${esc(o.rol || '')}</span><br><span class="mono muted small">${o.at ? dateOf(o.at) : ''} · ${esc(o.session_id.slice(0, 8))} · ${esc(s.device?.type || o.device || '')}</span>${shared}</td>
         <td class="num">${o.claridad ?? '–'}</td><td class="num">${o.credibilidad ?? '–'}</td><td class="num">${o.diseno ?? '–'}</td><td class="num">${o.recomendacion ?? '–'}</td>
         <td class="txt">${esc(o.primero)}</td><td class="txt">${esc(o.cambiarias)}</td><td class="txt">${esc(o.pagarias)}</td>
-        <td>${miniShare(s)}</td><td><button class="btn btn--small" type="button" data-map="${s.session_id}" data-dev="${esc(s.device?.type)}">Ver su mapa</button></td></tr>`;
+        <td>${miniShare(s)}</td><td><button class="btn btn--small" type="button" data-map="${esc(o.session_id)}" data-dev="${esc(s.device?.type || o.device)}">Ver su mapa</button></td></tr>`;
     }).join('') + '</tbody>';
 }
 
@@ -215,20 +218,29 @@ const stamp = () => new Date().toISOString().slice(0, 10);
 function toCSV() {
   const head = ['session_id', 'inicio', 'dispositivo', 'ancho_px', 'utm_source', 'experto', 'tiempo_total_s',
     ...AOIS.map(a => `s_${a.slice(4)}`), 'scroll_max', 'demo_completada', 'clic_precios', 'clic_cta', 'form_inicio', 'form_envio',
-    'puntos_cursor', 'puntos_clic', 'puntos_mirada', 'op_claridad', 'op_credibilidad', 'op_diseno', 'op_recomendacion',
-    'op_primero', 'op_cambiarias', 'op_pagarias', 'op_nombre', 'op_rol'];
+    'puntos_cursor', 'puntos_clic', 'puntos_mirada', 'opiniones_en_la_sesion'];
   const q = v => { const s = String(v ?? ''); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const num = v => String(v).replace('.', ',');
   const rows = data.sessions.map(s => {
     const tot = Object.values(s.aoi_ms || {}).reduce((a, b) => a + b, 0);
-    const o = s.opinion || {};
+    const nOp = (data.opinions || []).filter(o => o.session_id === s.session_id).length;
     return [s.session_id, new Date(s.started).toISOString(), s.device?.type, s.device?.w, s.device?.utm || '', s.device?.experto ? 'si' : 'no',
       num((tot / 1000).toFixed(1)), ...AOIS.map(a => num(((s.aoi_ms?.[a] || 0) / 1000).toFixed(1))), s.scroll_max || 0,
       ...['demo_completada', 'clic_precios', 'clic_cta', 'form_inicio', 'form_envio'].map(t => has(s, t) ? 1 : 0),
       (s.moves || []).length, (s.clicks || []).length, (s.gaze || []).length,
-      o.claridad ?? '', o.credibilidad ?? '', o.diseno ?? '', o.recomendacion ?? '', o.primero ?? '', o.cambiarias ?? '', o.pagarias ?? '', o.nombre ?? '', o.rol ?? ''].map(q).join(';');
+      nOp].map(q).join(';');
   });
   return '﻿' + [head.join(';'), ...rows].join('\r\n');
+}
+
+
+// Una fila por opinión (varias pueden compartir session_id si se respondió desde el mismo navegador)
+function toCSVOpiniones() {
+  const head = ['fecha', 'session_id', 'sesion_compartida_con', 'dispositivo', 'nombre', 'rol', 'claridad', 'credibilidad', 'diseno', 'recomendacion', 'primero_que_entendio', 'que_cambiaria', 'pagaria_o_recomendaria'];
+  const q = v => { const s = String(v ?? ''); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const rows = (data.opinions || []).map(o => [o.at ? new Date(o.at).toISOString() : '', o.session_id, o.comparte_sesion > 1 ? o.comparte_sesion : '', o.device || '', (o.nombre || '').trim(), (o.rol || '').trim(),
+    o.claridad ?? '', o.credibilidad ?? '', o.diseno ?? '', o.recomendacion ?? '', o.primero ?? '', o.cambiarias ?? '', o.pagarias ?? ''].map(q).join(';'));
+  return '\uFEFF' + [head.join(';'), ...rows].join('\r\n');
 }
 
 // ---------- Eventos ----------
@@ -236,6 +248,7 @@ $('#login').addEventListener('submit', e => { e.preventDefault(); pw = $('#pw').
 $('#reload').addEventListener('click', load);
 $('#logout').addEventListener('click', () => { try { sessionStorage.removeItem('prcpta_panel'); } catch { /* */ } location.reload(); });
 $('#csv').addEventListener('click', () => data && download(`prcpta-sesiones-${stamp()}.csv`, toCSV(), 'text/csv;charset=utf-8'));
+$('#csvop').addEventListener('click', () => data && download(`prcpta-opiniones-${stamp()}.csv`, toCSVOpiniones(), 'text/csv;charset=utf-8'));
 $('#jsonx').addEventListener('click', () => data && download(`prcpta-datos-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json'));
 ['#hm-aoi', '#hm-layer', '#hm-dev', '#hm-sid'].forEach(s => $(s).addEventListener('change', () => data && heatmap()));
 $('#ops').addEventListener('click', e => {

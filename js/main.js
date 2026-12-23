@@ -7,6 +7,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
   get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
+  remove(k) { try { sessionStorage.removeItem(k); } catch { /* sin almacenamiento */ } },
 };
 
 // ---------- Vista de una sección para el panel (sin rastreo ni aviso) ----------
@@ -91,9 +92,17 @@ function setupExpert() {
       const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fd).toString() });
       okForm = r.ok;
     } catch { /* sin red */ }
-    if (sid) { T.event('opinion_enviada', op); T.flush(false); }
+    if (sid) { T.event('opinion_enviada', op); await T.flush(false); }
     if (okForm || sid) {
-      form.innerHTML = `<div><h3 style="font-size:28px">Gracias por tu opinión</h3><p class="muted" style="margin-top:8px">Quedó guardada${sid ? ' junto con tu recorrido de atención (anónimo).' : '.'}</p></div>`;
+      form.innerHTML = `<div><h3 style="font-size:28px">Gracias por tu opinión</h3><p class="muted" style="margin-top:8px">Quedó guardada${sid ? ' junto con tu recorrido de atención (anónimo).' : '.'}</p>
+        <p class="muted" style="margin-top:14px;font-size:15px">Si otra persona va a responder desde este mismo navegador, que use el botón: así su opinión y su recorrido quedan separados de los tuyos y verá su propio aviso de medición.</p>
+        <button class="btn" type="button" id="op-otra" style="margin-top:14px;border-color:var(--cyan)">Responder como otra persona</button></div>`;
+      // Se cierra la medición: la siguiente persona en este navegador empieza de cero, con su propia sesión y su propio consentimiento
+      if (sid) T.stop();
+      T.reset();
+      store.remove('prcpta_consent');
+      $('#status-pill').classList.remove('is-on');
+      $('#op-otra').addEventListener('click', () => { location.href = location.pathname + '?experto=1'; });
     } else {
       status.textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.';
     }

@@ -76,5 +76,23 @@ export default async (req) => {
     for (const s of chunk) if (s && s.session_id) sessions.push(s);
   }
   sessions.sort((a, b) => (b.started || 0) - (a.started || 0));
-  return json(200, { generado: new Date().toISOString(), ...summarize(sessions), sessions });
+
+  // Opiniones: un registro por envío (varias pueden compartir sesión si se respondió desde el mismo navegador)
+  const { blobs: ob } = await store.list({ prefix: 'opiniones/' });
+  const opinions = [];
+  for (let i = 0; i < ob.length; i += 25) {
+    const chunk = await Promise.all(ob.slice(i, i + 25).map(b => store.get(b.key, { type: 'json' }).catch(() => null)));
+    for (const o of chunk) if (o && o.session_id) opinions.push(o);
+  }
+  // Sesiones antiguas que solo guardaron la última opinión en la propia sesión
+  const withBlob = new Set(opinions.map(o => o.session_id));
+  for (const s of sessions) if (s.opinion && !withBlob.has(s.session_id)) opinions.push({ session_id: s.session_id, at: s.opinion.at, device: s.device?.type, ...s.opinion });
+  opinions.sort((a, b) => (b.at || 0) - (a.at || 0));
+  const porSesion = {};
+  for (const o of opinions) porSesion[o.session_id] = (porSesion[o.session_id] || 0) + 1;
+  for (const o of opinions) o.comparte_sesion = porSesion[o.session_id];
+
+  const resumen = summarize(sessions);
+  resumen.kpis.opiniones_expertos = opinions.length;
+  return json(200, { generado: new Date().toISOString(), ...resumen, opinions, sessions });
 };

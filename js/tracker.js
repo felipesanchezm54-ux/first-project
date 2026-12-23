@@ -38,6 +38,7 @@ function getSid() {
   try {
     let s = sessionStorage.getItem('prcpta_sid');
     let t = Number(sessionStorage.getItem('prcpta_started'));
+    if (s && (!t || Date.now() - t > 6 * 3600 * 1000)) s = null; // una pestaña olvidada no arrastra la sesión de otro día
     if (!s) { s = uid(); t = Date.now(); sessionStorage.setItem('prcpta_sid', s); sessionStorage.setItem('prcpta_started', String(t)); }
     return [s, t || Date.now()];
   } catch { return [uid(), Date.now()]; }
@@ -121,14 +122,19 @@ function payload() {
 }
 
 export function flush(useBeacon = false) {
-  if (!on) return;
+  if (!on) return Promise.resolve();
   const body = payload();
-  if (!body) return;
+  if (!body) return Promise.resolve();
   if (useBeacon && navigator.sendBeacon) {
     navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }));
-    return;
+    return Promise.resolve();
   }
-  fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
+  return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
+}
+
+// Cierra la sesión de este navegador: la próxima persona empieza con un identificador nuevo
+export function reset() {
+  try { sessionStorage.removeItem('prcpta_sid'); sessionStorage.removeItem('prcpta_started'); } catch { /* */ }
 }
 
 function onHide() { if (document.visibilityState === 'hidden') flush(true); }

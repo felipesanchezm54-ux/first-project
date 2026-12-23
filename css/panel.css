@@ -42,3 +42,5 @@
 .mini i { display: block; height: 6px; border-radius: 3px; background: var(--mid); }
 .empty { color: var(--muted); padding: 18px; }
 @media (max-width: 540px) { .bar { grid-template-columns: 1fr 60px; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+
+.flag-shared { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--hot); color: var(--text); font: 500 .7rem var(--f-mono); letter-spacing: .03em; cursor: help; }

@@ -119,6 +119,13 @@ export default async (req) => {
   if (!b) return json(400, { error: 'Esquema inválido' });
 
   const store = getStore({ name: 'prcpta', consistency: 'strong' });
+  // Cada opinión se guarda como su propio registro: varias personas pueden responder desde
+  // el mismo navegador (misma sesión) y ninguna debe pisar a otra. La clave es idempotente.
+  for (const e of b.events) {
+    if (e.type !== 'opinion_enviada' || !e.data) continue;
+    const at = Math.min(Date.now(), b.started + e.t * 100);
+    await store.setJSON(`opiniones/${b.sid}-${e.t}.json`, { session_id: b.sid, t: e.t, at, device: b.device.type, ...e.data });
+  }
   const key = `sesiones/${bogotaDate(b.started)}/${b.sid}.json`;
   const prev = await store.get(key, { type: 'json' });
   await store.setJSON(key, merge(prev, b));

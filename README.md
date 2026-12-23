@@ -109,3 +109,10 @@ Página independiente para las entrevistas de validación: mapa del recorrido, g
 
 - **Dónde quedan los datos:** en el `localStorage` del navegador de quien hace la entrevista, no en Netlify. Para no perderlos, descarga el **CSV** y el **respaldo JSON** desde la pestaña Resultados al terminar cada sesión. El JSON se puede volver a importar en el mismo lugar.
 - **Privacidad:** cada persona se registra con un código anónimo y solo se guarda si autorizó el registro.
+
+## Opiniones de expertos: una por envío
+
+- Cada opinión se guarda como registro propio en Netlify Blobs (`opiniones/{session_id}-{t}.json`) y aparece como una fila en el panel. Además llega a Netlify Forms (`opinion-experto`).
+- Si varias personas responden **desde el mismo navegador**, ahora la página cierra la medición al enviar y la siguiente persona ve su propio aviso de consentimiento y recibe una sesión nueva (botón «Responder como otra persona»).
+- Las opiniones que comparten `session_id` (envíos hechos antes de este cambio desde un mismo navegador) se marcan en el panel como «Sesión compartida»: el recorrido de atención es de varias personas y no se puede separar.
+- El panel tiene un **CSV de opiniones** (una fila por opinión) aparte del CSV de sesiones.
