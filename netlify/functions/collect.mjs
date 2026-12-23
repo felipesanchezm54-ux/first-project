@@ -37,7 +37,8 @@ function cleanData(d, type) {
     const o = {};
     for (const k of ['claridad', 'credibilidad', 'diseno', 'recomendacion']) o[k] = int(d[k], 1, 5);
     for (const k of ['primero', 'cambiarias', 'pagarias']) o[k] = str(d[k], 1200);
-    for (const k of ['nombre', 'rol']) o[k] = str(d[k], 80);
+    o.nombre = str(d.nombre, 120);
+    o.rol = str(d.rol, 240);   // cargos largos (p. ej. «Ex coordinadora de … actual Directora de …»)
     return o;
   }
   const o = {};
